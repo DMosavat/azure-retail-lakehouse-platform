@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+
+.env
+.venv/
+venv/
+
+data/raw/
+data/sample/
+data/bronze/
+data/silver/
+data/gold/
+
+.DS_Store
+.idea/
+.vscode/mkdir -p data/bronze data/silver data/gold
+
+data/bronze/
+logs/

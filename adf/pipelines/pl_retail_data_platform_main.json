@@ -1,0 +1,64 @@
+{
+	"name": "pl_retail_data_platform_main",
+	"properties": {
+		"description": "Orchestrates the retail data platform from raw to gold layers.",
+		"parameters": {
+			"environment": {
+				"type": "String",
+				"defaultValue": "dev"
+			},
+			"processing_date": {
+				"type": "String"
+			},
+			"raw_base_path": {
+				"type": "String"
+			},
+			"bronze_base_path": {
+				"type": "String"
+			},
+			"silver_base_path": {
+				"type": "String"
+			},
+			"gold_base_path": {
+				"type": "String"
+			}
+		},
+		"activities": [
+			{
+				"name": "run_bronze_ingestion",
+				"type": "DatabricksNotebook",
+				"dependsOn": []
+			},
+			{
+				"name": "run_silver_transformation",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "run_bronze_ingestion",
+						"dependencyConditions": ["Succeeded"]
+					}
+				]
+			},
+			{
+				"name": "run_gold_aggregations",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "run_silver_transformation",
+						"dependencyConditions": ["Succeeded"]
+					}
+				]
+			},
+			{
+				"name": "run_gold_star_schema",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "run_gold_aggregations",
+						"dependencyConditions": ["Succeeded"]
+					}
+				]
+			}
+		]
+	}
+}
