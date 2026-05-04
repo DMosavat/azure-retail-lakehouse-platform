@@ -4,6 +4,19 @@ from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, count, date_format, round, sum,countDistinct 
 from delta import configure_spark_with_delta_pip
 
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path.cwd()
+SRC_DIR = PROJECT_ROOT / "src"
+
+sys.path.append(str(SRC_DIR))
+
+from config import GOLD_PATH, SILVER_PATH
+
+SILVER_BASE_PATH = SILVER_PATH
+GOLD_BASE_PATH = GOLD_PATH
+
 from logger import get_logger
 logger = get_logger("gold_aggregations")
 

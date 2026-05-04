@@ -1,5 +1,13 @@
 # Databricks notebook source
 
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path.cwd()
+SRC_DIR = PROJECT_ROOT / "src"
+
+sys.path.append(str(SRC_DIR))
+
 from delta import configure_spark_with_delta_pip
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import (
@@ -11,6 +19,11 @@ from pyspark.sql.functions import (
     to_timestamp,
     year,
 )
+
+from config import RAW_PATH, BRONZE_PATH, TABLES
+RAW_BASE_PATH = RAW_PATH
+BRONZE_BASE_PATH = BRONZE_PATH
+
 from logger import get_logger
 
 logger = get_logger("bronze_ingestion")

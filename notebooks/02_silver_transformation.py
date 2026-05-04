@@ -14,6 +14,11 @@ SRC_DIR = PROJECT_ROOT / "src"
 
 sys.path.append(str(SRC_DIR))
 
+from config import BRONZE_PATH, SILVER_PATH
+
+BRONZE_BASE_PATH = BRONZE_PATH
+SILVER_BASE_PATH = SILVER_PATH
+
 from delta_utils import upsert_delta_table
 from spark_quality_checks import (
     check_no_nulls,
