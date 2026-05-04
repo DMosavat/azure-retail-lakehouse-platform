@@ -20,6 +20,9 @@ GOLD_BASE_PATH = GOLD_PATH
 from logger import get_logger
 logger = get_logger("gold_aggregations")
 
+from config import get_azure_credentials, AZURE_STORAGE_ACCOUNT
+
+
 builder = (
     SparkSession.builder
     .appName("retail-gold-aggregations")
@@ -31,6 +34,33 @@ spark = configure_spark_with_delta_pip(builder).getOrCreate()
 
 # spark = SparkSession.builder.appName("retail-gold-aggregations").getOrCreate()
 
+
+creds = get_azure_credentials()
+
+spark.conf.set(
+    f"fs.azure.account.auth.type.{AZURE_STORAGE_ACCOUNT}.dfs.core.windows.net",
+    "OAuth",
+)
+
+spark.conf.set(
+    f"fs.azure.account.oauth.provider.type.{AZURE_STORAGE_ACCOUNT}.dfs.core.windows.net",
+    "org.apache.hadoop.fs.azurebfs.oauth2.ClientCredsTokenProvider",
+)
+
+spark.conf.set(
+    f"fs.azure.account.oauth2.client.id.{AZURE_STORAGE_ACCOUNT}.dfs.core.windows.net",
+    creds["client_id"],
+)
+
+spark.conf.set(
+    f"fs.azure.account.oauth2.client.secret.{AZURE_STORAGE_ACCOUNT}.dfs.core.windows.net",
+    creds["client_secret"],
+)
+
+spark.conf.set(
+    f"fs.azure.account.oauth2.client.endpoint.{AZURE_STORAGE_ACCOUNT}.dfs.core.windows.net",
+    f"https://login.microsoftonline.com/{creds['tenant_id']}/oauth2/token",
+)
 
 SILVER_BASE_PATH = "data/silver"
 GOLD_BASE_PATH = "data/gold"

@@ -19,6 +19,14 @@ LOCAL_GOLD_DIR = DATA_DIR / "gold"
 AZURE_STORAGE_ACCOUNT = os.getenv("AZURE_STORAGE_ACCOUNT", "")
 AZURE_CONTAINER = os.getenv("AZURE_CONTAINER", "retail")
 
+def get_azure_credentials():
+    """Return Azure credentials for Service Principal."""
+    return {
+        "client_id": os.getenv("AZURE_CLIENT_ID"),
+        "client_secret": os.getenv("AZURE_CLIENT_SECRET"),
+        "tenant_id": os.getenv("AZURE_TENANT_ID"),
+    }
+
 if ENVIRONMENT == "azure":
     RAW_PATH = f"abfss://{AZURE_CONTAINER}@{AZURE_STORAGE_ACCOUNT}.dfs.core.windows.net/raw"
     BRONZE_PATH = f"abfss://{AZURE_CONTAINER}@{AZURE_STORAGE_ACCOUNT}.dfs.core.windows.net/bronze"
