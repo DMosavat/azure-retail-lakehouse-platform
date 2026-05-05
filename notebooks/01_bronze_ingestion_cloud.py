@@ -1,0 +1,109 @@
+# Databricks notebook source
+
+from pyspark.sql.functions import (
+    col,
+    current_timestamp,
+    dayofmonth,
+    lit,
+    month,
+    to_timestamp,
+    year,
+)
+
+
+storage_account = "stretaildataplatformdev"
+container = "retail"
+scope_name = "kv-retail-scope"
+
+client_id = dbutils.secrets.get(scope_name, "azure-client-id")
+client_secret = dbutils.secrets.get(scope_name, "azure-client-secret")
+tenant_id = dbutils.secrets.get(scope_name, "azure-tenant-id")
+
+spark.conf.set(
+    f"fs.azure.account.auth.type.{storage_account}.dfs.core.windows.net",
+    "OAuth",
+)
+spark.conf.set(
+    f"fs.azure.account.oauth.provider.type.{storage_account}.dfs.core.windows.net",
+    "org.apache.hadoop.fs.azurebfs.oauth2.ClientCredsTokenProvider",
+)
+spark.conf.set(
+    f"fs.azure.account.oauth2.client.id.{storage_account}.dfs.core.windows.net",
+    client_id,
+)
+spark.conf.set(
+    f"fs.azure.account.oauth2.client.secret.{storage_account}.dfs.core.windows.net",
+    client_secret,
+)
+spark.conf.set(
+    f"fs.azure.account.oauth2.client.endpoint.{storage_account}.dfs.core.windows.net",
+    f"https://login.microsoftonline.com/{tenant_id}/oauth2/token",
+)
+
+RAW_BASE_PATH = f"abfss://{container}@{storage_account}.dfs.core.windows.net/raw"
+BRONZE_BASE_PATH = f"abfss://{container}@{storage_account}.dfs.core.windows.net/bronze"
+
+TABLES = [
+    "customers",
+    "products",
+    "orders",
+    "order_items",
+    "payments",
+]
+
+
+def read_raw_table(table_name: str):
+    """Read a raw CSV table from ADLS."""
+    return (
+        spark.read
+        .option("header", True)
+        .option("inferSchema", True)
+        .csv(f"{RAW_BASE_PATH}/{table_name}.csv")
+    )
+
+
+def add_bronze_metadata(dataframe, source_table: str):
+    """Add bronze metadata columns."""
+    dataframe = (
+        dataframe
+        .withColumn("source_table", lit(source_table))
+        .withColumn("ingestion_timestamp", current_timestamp())
+    )
+
+    if source_table == "orders":
+        dataframe = dataframe.withColumn(
+            "event_timestamp",
+            to_timestamp(col("order_date")),
+        )
+    elif source_table == "payments":
+        dataframe = dataframe.withColumn(
+            "event_timestamp",
+            to_timestamp(col("payment_date")),
+        )
+    else:
+        dataframe = dataframe.withColumn("event_timestamp", current_timestamp())
+
+    return (
+        dataframe
+        .withColumn("year", year(col("event_timestamp")))
+        .withColumn("month", month(col("event_timestamp")))
+        .withColumn("day", dayofmonth(col("event_timestamp")))
+    )
+
+
+def write_bronze_table(dataframe, table_name: str) -> None:
+    """Write a dataframe to ADLS bronze layer as Delta."""
+    (
+        dataframe.write
+        .mode("overwrite")
+        .partitionBy("year", "month", "day")
+        .format("delta")
+        .save(f"{BRONZE_BASE_PATH}/{table_name}")
+    )
+
+
+for table in TABLES:
+    raw_df = read_raw_table(table)
+    bronze_df = add_bronze_metadata(raw_df, table)
+    write_bronze_table(bronze_df, table)
+    print(f"Bronze completed: {table}")

@@ -108,27 +108,13 @@ abfss://retail@stretaildataplatformdev.dfs.core.windows.net/raw
 
 ### Files:
 
-- customers.csv
-- products.csv
-- orders.csv
-- order_items.csv
-- payments.csv
-
-## Bronze Cloud Execution
-
-The bronze ingestion notebook reads raw CSV files from ADLS and writes partitioned Delta tables to:
-
 ```text
-abfss://retail@stretaildataplatformdev.dfs.core.windows.net/bronze
+customers.csv
+products.csv
+orders.csv
+order_items.csv
+payments.csv
 ```
-
-### Bronze tables:
-
-- customers
-- products
-- orders
-- order_items
-- payments
 
 ## Cloud Notebook Version
 
@@ -144,3 +130,40 @@ notebooks/01_bronze_ingestion_cloud.py
 - Service Principal authentication
 - ADLS Gen2 paths
 - Delta Lake output
+
+## Bronze Cloud Execution
+
+The bronze ingestion notebook reads raw CSV files from ADLS and writes partitioned Delta tables to:
+
+```text
+abfss://retail@stretaildataplatformdev.dfs.core.windows.net/bronze
+```
+
+### Bronze tables:
+
+```text
+
+customers
+products
+orders
+order_items
+payments
+```
+
+## Silver Cloud Execution
+
+The silver transformation notebook reads Bronze Delta tables from ADLS and writes cleaned Silver Delta tables to:
+
+```text
+abfss://retail@stretaildataplatformdev.dfs.core.windows.net/silver
+```
+
+### Silver tables:
+
+```text
+customers
+products
+orders
+order_items
+payments
+```
