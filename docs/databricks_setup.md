@@ -129,3 +129,18 @@ abfss://retail@stretaildataplatformdev.dfs.core.windows.net/bronze
 - orders
 - order_items
 - payments
+
+## Cloud Notebook Version
+
+The cloud-ready bronze notebook is stored in:
+
+```text
+notebooks/01_bronze_ingestion_cloud.py
+```
+
+### It is designed to run inside Azure Databricks and uses:
+
+- Key Vault-backed Databricks Secret Scope
+- Service Principal authentication
+- ADLS Gen2 paths
+- Delta Lake output
