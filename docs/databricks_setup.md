@@ -192,3 +192,24 @@ fact_orders
 fact_order_items
 fact_payments
 ```
+
+## Databricks Workflow Job
+
+Job name:
+
+```text
+job-retail-data-platform-dev
+```
+
+### Task flow:
+
+```text
+
+bronze_ingestion
+    ↓
+silver_transformation
+    ↓
+gold_processing
+```
+
+#### The job executes the full cloud pipeline from Raw to Gold.
