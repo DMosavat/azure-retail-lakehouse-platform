@@ -113,3 +113,19 @@ abfss://retail@stretaildataplatformdev.dfs.core.windows.net/raw
 - orders.csv
 - order_items.csv
 - payments.csv
+
+## Bronze Cloud Execution
+
+The bronze ingestion notebook reads raw CSV files from ADLS and writes partitioned Delta tables to:
+
+```text
+abfss://retail@stretaildataplatformdev.dfs.core.windows.net/bronze
+```
+
+### Bronze tables:
+
+- customers
+- products
+- orders
+- order_items
+- payments
