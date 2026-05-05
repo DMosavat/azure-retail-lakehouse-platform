@@ -2,6 +2,11 @@
 
 from pyspark.sql.functions import col, count, countDistinct, date_format, round, sum, to_date
 
+dbutils.widgets.text("processing_date", "")
+processing_date = dbutils.widgets.get("processing_date")
+
+print(f"Processing date: {processing_date}")
+
 storage_account = "stretaildataplatformdev"
 container = "retail"
 scope_name = "kv-retail-scope"

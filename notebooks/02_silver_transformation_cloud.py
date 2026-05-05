@@ -2,6 +2,10 @@
 
 from pyspark.sql.functions import col, round, to_timestamp
 
+dbutils.widgets.text("processing_date", "")
+processing_date = dbutils.widgets.get("processing_date")
+
+print(f"Processing date: {processing_date}")
 
 storage_account = "stretaildataplatformdev"
 container = "retail"
