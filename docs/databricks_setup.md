@@ -167,3 +167,28 @@ orders
 order_items
 payments
 ```
+
+## Gold Cloud Execution
+
+The gold cloud notebook creates KPI tables and star schema tables from Silver Delta data.
+
+Gold path:
+
+```text
+abfss://retail@stretaildataplatformdev.dfs.core.windows.net/gold
+```
+
+### Gold tables:
+
+```text
+
+daily_revenue
+revenue_by_category
+revenue_by_country
+payment_method_summary
+dim_customers
+dim_products
+fact_orders
+fact_order_items
+fact_payments
+```
