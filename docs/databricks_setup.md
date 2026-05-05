@@ -97,3 +97,19 @@ spark.conf.set(
     f"https://login.microsoftonline.com/{tenant_id}/oauth2/token",
 )
 ```
+
+## Raw Data Upload
+
+Raw CSV files are uploaded to:
+
+```text
+abfss://retail@stretaildataplatformdev.dfs.core.windows.net/raw
+```
+
+### Files:
+
+- customers.csv
+- products.csv
+- orders.csv
+- order_items.csv
+- payments.csv
