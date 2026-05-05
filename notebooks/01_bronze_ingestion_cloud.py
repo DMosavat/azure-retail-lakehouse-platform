@@ -3,7 +3,7 @@
 from pyspark.sql.functions import (
     col,
     current_timestamp,
-    dayofmonth,
+    date_format,
     lit,
     month,
     to_timestamp,
@@ -106,8 +106,16 @@ def write_bronze_table(dataframe, table_name: str) -> None:
     )
 
 
+INCREMENTAL_TABLES = ["orders", "payments"]
+
 for table in TABLES:
     raw_df = read_raw_table(table)
     bronze_df = add_bronze_metadata(raw_df, table)
+
+    if processing_date and table in INCREMENTAL_TABLES:
+        bronze_df = bronze_df.filter(
+            date_format(col("event_timestamp"), "yyyy-MM-dd") == processing_date
+        )
+
     write_bronze_table(bronze_df, table)
     print(f"Bronze completed: {table}")
