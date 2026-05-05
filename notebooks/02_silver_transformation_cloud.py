@@ -146,15 +146,108 @@ def transform_payments():
     )
 
 
+def check_not_empty(dataframe, table_name: str) -> None:
+    """Check that dataframe is not empty."""
+    if dataframe.count() == 0:
+        raise ValueError(f"{table_name} is empty.")
+
+
+def check_unique_key(dataframe, key_column: str, table_name: str) -> None:
+    """Check that primary key is unique."""
+    total_count = dataframe.count()
+    distinct_count = dataframe.select(key_column).distinct().count()
+
+    if total_count != distinct_count:
+        raise ValueError(
+            f"{table_name}.{key_column} is not unique. "
+            f"total={total_count}, distinct={distinct_count}"
+        )
+
+
+def check_no_nulls(dataframe, columns: list[str], table_name: str) -> None:
+    """Check that required columns do not contain nulls."""
+    for column_name in columns:
+        null_count = dataframe.filter(col(column_name).isNull()).count()
+
+        if null_count > 0:
+            raise ValueError(
+                f"{table_name}.{column_name} contains {null_count} null values."
+            )
+
+
+def check_positive_values(dataframe, columns: list[str], table_name: str) -> None:
+    """Check that numeric columns contain positive values."""
+    for column_name in columns:
+        invalid_count = dataframe.filter(col(column_name) <= 0).count()
+
+        if invalid_count > 0:
+            raise ValueError(
+                f"{table_name}.{column_name} contains {invalid_count} non-positive values."
+            )
+
+
+def run_silver_quality_checks(dataframe, table_name: str, primary_key: str) -> None:
+    """Run Silver data quality checks."""
+    rules = {
+        "customers": {
+            "not_null": ["customer_id", "email", "country"],
+            "positive": [],
+        },
+        "products": {
+            "not_null": ["product_id", "product_name", "unit_price"],
+            "positive": ["unit_price"],
+        },
+        "orders": {
+            "not_null": ["order_id", "customer_id", "order_date"],
+            "positive": [],
+        },
+        "order_items": {
+            "not_null": [
+                "order_item_id",
+                "order_id",
+                "product_id",
+                "quantity",
+                "unit_price",
+                "line_total",
+            ],
+            "positive": ["quantity", "unit_price", "line_total"],
+        },
+        "payments": {
+            "not_null": [
+                "payment_id",
+                "order_id",
+                "payment_method",
+                "payment_status",
+                "amount",
+            ],
+            "positive": ["amount"],
+        },
+    }
+
+    check_not_empty(dataframe, table_name)
+    check_unique_key(dataframe, primary_key, table_name)
+    check_no_nulls(dataframe, rules[table_name]["not_null"], table_name)
+
+    if rules[table_name]["positive"]:
+        check_positive_values(dataframe, rules[table_name]["positive"], table_name)
+
 transformations = {
-    "customers": transform_customers,
-    "products": transform_products,
-    "orders": transform_orders,
-    "order_items": transform_order_items,
-    "payments": transform_payments,
+    "customers": (transform_customers, "customer_id"),
+    "products": (transform_products, "product_id"),
+    "orders": (transform_orders, "order_id"),
+    "order_items": (transform_order_items, "order_item_id"),
+    "payments": (transform_payments, "payment_id"),
 }
 
-for table_name, transform_function in transformations.items():
+for table_name, (transform_function, primary_key) in transformations.items():
     silver_df = transform_function()
+
+    run_silver_quality_checks(
+        dataframe=silver_df,
+        table_name=table_name,
+        primary_key=primary_key,
+    )
+
     write_silver_table(silver_df, table_name)
-    print(f"Silver completed: {table_name}")
+    print(f"Silver quality checks passed and completed: {table_name}")
+
