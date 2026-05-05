@@ -8,6 +8,7 @@ from pyspark.sql.functions import (
     month,
     to_timestamp,
     year,
+    split,
 )
 
 dbutils.widgets.text("processing_date", "")
@@ -105,6 +106,31 @@ def write_bronze_table(dataframe, table_name: str) -> None:
         .save(f"{BRONZE_BASE_PATH}/{table_name}")
     )
 
+def path_exists(path: str) -> bool:
+    """Check whether a DBFS or ADLS path exists."""
+    try:
+        dbutils.fs.ls(path)
+        return True
+    except Exception:
+        return False
+
+
+def delete_bronze_partition(table_name: str, processing_date: str) -> None:
+    """Delete existing bronze partition for a given processing date."""
+    if not processing_date:
+        return
+
+    year_value, month_value, day_value = processing_date.split("-")
+
+    partition_path = (
+        f"{BRONZE_BASE_PATH}/{table_name}/"
+        f"year={int(year_value)}/month={int(month_value)}/day={int(day_value)}"
+    )
+
+    if path_exists(partition_path):
+        dbutils.fs.rm(partition_path, recurse=True)
+        print(f"Deleted existing partition: {partition_path}")
+
 
 INCREMENTAL_TABLES = ["orders", "payments"]
 
@@ -116,6 +142,7 @@ for table in TABLES:
         bronze_df = bronze_df.filter(
             date_format(col("event_timestamp"), "yyyy-MM-dd") == processing_date
         )
+        delete_bronze_partition(table, processing_date)
 
     write_bronze_table(bronze_df, table)
     print(f"Bronze completed: {table}")
