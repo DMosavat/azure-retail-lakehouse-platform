@@ -71,6 +71,7 @@ spark.conf.set(
 df = spark.read.csv(f"{RAW_BASE_PATH}/customers.csv", header=True)
 df.show(5)
 
+
 TABLES = [
     "customers",
     "products",

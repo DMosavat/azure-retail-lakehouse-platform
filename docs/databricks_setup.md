@@ -1,0 +1,99 @@
+# Azure Databricks Setup
+
+## Workspace
+
+### Name:
+
+```text
+dbw-retail-data-platform-dev
+```
+
+### Resource Group:
+
+rg-retail-data-platform-dev
+
+### Region:
+
+Sweden Central / North Europe
+
+## Development Compute
+
+### Compute name:
+
+dbc-retail-dev
+
+### Recommended configuration:
+
+Runtime: 15.4 LTS
+Mode: Single node
+Worker type: Standard_D4ds_v4
+Photon acceleration: Enabled
+Auto termination: 15 minutes
+Spot workers: Enabled
+Azure Key Vault-backed Secret Scope
+
+### Scope name:
+
+kv-retail-scope
+
+### Key Vault name:
+
+kv-retail-data-platform-dev
+
+### Secrets stored in Key Vault:
+
+azure-client-id
+azure-client-secret
+azure-tenant-id
+Secret Scope Test
+
+## Run this inside a Databricks notebook attached to dbc-retail-dev:
+
+```python
+
+client_id = dbutils.secrets.get(
+scope="kv-retail-scope",
+key="azure-client-id"
+)
+
+print(client_id[:5])
+```
+
+Do not print full secret values.
+
+## ADLS Authentication Pattern
+
+Databricks reads Service Principal credentials from Key Vault-backed Secret Scope and uses OAuth to access ADLS Gen2.
+
+```python
+storage_account = "stretaildataplatformdev"
+
+client_id = dbutils.secrets.get("kv-retail-scope", "azure-client-id")
+client_secret = dbutils.secrets.get("kv-retail-scope", "azure-client-secret")
+tenant_id = dbutils.secrets.get("kv-retail-scope", "azure-tenant-id")
+
+spark.conf.set(
+    f"fs.azure.account.auth.type.{storage_account}.dfs.core.windows.net",
+    "OAuth",
+)
+
+spark.conf.set(
+    f"fs.azure.account.oauth.provider.type.{storage_account}.dfs.core.windows.net",
+    "org.apache.hadoop.fs.azurebfs.oauth2.ClientCredsTokenProvider",
+)
+
+spark.conf.set(
+    f"fs.azure.account.oauth2.client.id.{storage_account}.dfs.core.windows.net",
+    client_id,
+)
+
+spark.conf.set(
+    f"fs.azure.account.oauth2.client.secret.{storage_account}.dfs.core.windows.net",
+    client_secret,
+)
+
+spark.conf.set(
+    f"fs.azure.account.oauth2.client.endpoint.{storage_account}.dfs.core.windows.net",
+    f"https://login.microsoftonline.com/{tenant_id}/oauth2/token",
+)
+```
