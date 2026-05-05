@@ -96,10 +96,10 @@ def add_bronze_metadata(dataframe, source_table: str):
 
 
 def write_bronze_table(dataframe, table_name: str) -> None:
-    """Write a dataframe to ADLS bronze layer as Delta."""
+    """Append dataframe to ADLS bronze layer as Delta."""
     (
         dataframe.write
-        .mode("overwrite")
+        .mode("append")
         .partitionBy("year", "month", "day")
         .format("delta")
         .save(f"{BRONZE_BASE_PATH}/{table_name}")
