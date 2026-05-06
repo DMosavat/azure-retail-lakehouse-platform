@@ -1,6 +1,7 @@
 # Databricks notebook source
 
 from pyspark.sql.functions import col, round, to_timestamp
+from delta.tables import DeltaTable
 
 dbutils.widgets.text("processing_date", "")
 processing_date = dbutils.widgets.get("processing_date")
@@ -58,6 +59,39 @@ def write_silver_table(dataframe, table_name: str) -> None:
         .save(f"{SILVER_BASE_PATH}/{table_name}")
     )
 
+def delta_table_exists(path: str) -> bool:
+    """Check whether a Delta table exists at the given path."""
+    try:
+        DeltaTable.forPath(spark, path)
+        return True
+    except Exception:
+        return False
+
+
+def upsert_silver_table(dataframe, table_name: str, merge_key: str) -> None:
+    """Upsert dataframe into a Silver Delta table."""
+    target_path = f"{SILVER_BASE_PATH}/{table_name}"
+
+    if delta_table_exists(target_path):
+        target_table = DeltaTable.forPath(spark, target_path)
+
+        (
+            target_table.alias("target")
+            .merge(
+                dataframe.alias("source"),
+                f"target.{merge_key} = source.{merge_key}",
+            )
+            .whenMatchedUpdateAll()
+            .whenNotMatchedInsertAll()
+            .execute()
+        )
+    else:
+        (
+            dataframe.write
+            .mode("overwrite")
+            .format("delta")
+            .save(target_path)
+        )
 
 def transform_customers():
     """Clean and standardize customers table."""
@@ -252,6 +286,6 @@ for table_name, (transform_function, primary_key) in transformations.items():
         primary_key=primary_key,
     )
 
-    write_silver_table(silver_df, table_name)
+    upsert_silver_table(silver_df, table_name, primary_key)
     print(f"Silver quality checks passed and completed: {table_name}")
 
