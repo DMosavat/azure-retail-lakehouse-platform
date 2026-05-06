@@ -165,6 +165,39 @@ fact_payments = (
     )
 )
 
+def check_not_empty(dataframe, table_name: str) -> None:
+    """Check that dataframe is not empty."""
+    if dataframe.count() == 0:
+        raise ValueError(f"{table_name} is empty.")
+
+
+def check_no_negative_values(dataframe, columns: list[str], table_name: str) -> None:
+    """Check that selected numeric columns are not negative."""
+    for column_name in columns:
+        invalid_count = dataframe.filter(col(column_name) < 0).count()
+
+        if invalid_count > 0:
+            raise ValueError(
+                f"{table_name}.{column_name} contains {invalid_count} negative values."
+            )
+
+
+def run_gold_quality_checks(dataframe, table_name: str) -> None:
+    """Run Gold data quality checks."""
+    numeric_rules = {
+        "daily_revenue": ["total_revenue", "total_orders"],
+        "revenue_by_category": ["total_revenue", "total_orders"],
+        "revenue_by_country": ["total_revenue", "total_orders"],
+        "payment_method_summary": ["payment_count", "total_amount"],
+        "fact_order_items": ["quantity", "unit_price", "line_total"],
+        "fact_payments": ["amount"],
+    }
+
+    check_not_empty(dataframe, table_name)
+
+    if table_name in numeric_rules:
+        check_no_negative_values(dataframe, numeric_rules[table_name], table_name)
+
 gold_tables = {
     "daily_revenue": (daily_revenue, ["order_date"]),
     "revenue_by_category": (revenue_by_category, []),
@@ -177,10 +210,13 @@ gold_tables = {
     "fact_payments": (fact_payments, ["payment_date"]),
 }
 
-for table_name, dataframe in gold_tables.items():
+for table_name, (dataframe, partition_columns) in gold_tables.items():
+    run_gold_quality_checks(dataframe, table_name)
+
     write_gold_table(
         dataframe=dataframe,
         table_name=table_name,
         partition_columns=partition_columns,
     )
-    print(f"Gold completed: {table_name}")
+
+    print(f"Gold quality checks passed and completed: {table_name}")
