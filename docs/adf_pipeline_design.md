@@ -76,3 +76,36 @@ bronze_base_path	Bronze data path
 silver_base_path	Silver data path
 gold_base_path	    Gold data path
 ```
+
+## Cloud ADF Pipeline
+
+Pipeline name:
+
+```text
+pl_retail_data_platform_cloud
+```
+
+### Parameter:
+
+```text
+
+processing_date
+```
+
+### Flow:
+
+```text
+
+run_bronze_cloud
+    ↓
+run_silver_cloud
+    ↓
+run_gold_cloud
+```
+
+### Each Databricks activity passes:
+
+```text
+
+processing_date = @pipeline().parameters.processing_date
+```
