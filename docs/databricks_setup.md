@@ -213,3 +213,17 @@ gold_processing
 ```
 
 #### The job executes the full cloud pipeline from Raw to Gold.
+
+## Job Notifications
+
+The Databricks workflow job is configured with failure notifications.
+
+Notification trigger:
+
+```text
+On failure
+```
+
+### Optional duration warning:
+
+20 minutes
