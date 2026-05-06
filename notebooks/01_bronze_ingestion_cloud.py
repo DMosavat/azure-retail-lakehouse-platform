@@ -10,6 +10,14 @@ from pyspark.sql.functions import (
     year,
     split,
 )
+from datetime import datetime
+import uuid
+
+pipeline_run_id = str(uuid.uuid4())
+run_started_at = datetime.utcnow().isoformat()
+
+print(f"Pipeline run id: {pipeline_run_id}")
+print(f"Run started at UTC: {run_started_at}")
 
 dbutils.widgets.text("processing_date", "")
 processing_date = dbutils.widgets.get("processing_date")
@@ -73,6 +81,8 @@ def add_bronze_metadata(dataframe, source_table: str):
         dataframe
         .withColumn("source_table", lit(source_table))
         .withColumn("ingestion_timestamp", current_timestamp())
+        .withColumn("pipeline_run_id", lit(pipeline_run_id))
+        .withColumn("run_started_at", lit(run_started_at))
     )
 
     if source_table == "orders":

@@ -2,6 +2,14 @@
 
 from pyspark.sql.functions import col, round, to_timestamp
 from delta.tables import DeltaTable
+from datetime import datetime
+import uuid
+
+pipeline_run_id = str(uuid.uuid4())
+run_started_at = datetime.utcnow().isoformat()
+
+print(f"Pipeline run id: {pipeline_run_id}")
+print(f"Run started at UTC: {run_started_at}")
 
 dbutils.widgets.text("processing_date", "")
 processing_date = dbutils.widgets.get("processing_date")
