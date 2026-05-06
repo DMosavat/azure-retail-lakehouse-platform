@@ -36,14 +36,18 @@ def read_silver_table(table_name: str):
     return spark.read.format("delta").load(f"{SILVER_BASE_PATH}/{table_name}")
 
 
-def write_gold_table(dataframe, table_name: str) -> None:
+def write_gold_table(dataframe, table_name: str, partition_columns: list[str] | None = None) -> None:
     """Write a dataframe to the Gold layer as Delta."""
-    (
+    writer = (
         dataframe.write
         .mode("overwrite")
         .format("delta")
-        .save(f"{GOLD_BASE_PATH}/{table_name}")
     )
+
+    if partition_columns:
+        writer = writer.partitionBy(*partition_columns)
+
+    writer.save(f"{GOLD_BASE_PATH}/{table_name}")
 
 
 customers = read_silver_table("customers")
@@ -162,17 +166,21 @@ fact_payments = (
 )
 
 gold_tables = {
-    "daily_revenue": daily_revenue,
-    "revenue_by_category": revenue_by_category,
-    "revenue_by_country": revenue_by_country,
-    "payment_method_summary": payment_method_summary,
-    "dim_customers": dim_customers,
-    "dim_products": dim_products,
-    "fact_orders": fact_orders,
-    "fact_order_items": fact_order_items,
-    "fact_payments": fact_payments,
+    "daily_revenue": (daily_revenue, ["order_date"]),
+    "revenue_by_category": (revenue_by_category, []),
+    "revenue_by_country": (revenue_by_country, []),
+    "payment_method_summary": (payment_method_summary, []),
+    "dim_customers": (dim_customers, []),
+    "dim_products": (dim_products, []),
+    "fact_orders": (fact_orders, ["order_date"]),
+    "fact_order_items": (fact_order_items, []),
+    "fact_payments": (fact_payments, ["payment_date"]),
 }
 
 for table_name, dataframe in gold_tables.items():
-    write_gold_table(dataframe, table_name)
+    write_gold_table(
+        dataframe=dataframe,
+        table_name=table_name,
+        partition_columns=partition_columns,
+    )
     print(f"Gold completed: {table_name}")
