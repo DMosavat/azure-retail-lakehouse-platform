@@ -1,6 +1,6 @@
 # Databricks notebook source
 
-from pyspark.sql.functions import col, count, countDistinct, date_format, round, sum, to_date
+from pyspark.sql.functions import col, count, countDistinct, date_format, lit, round, sum, to_date
 from datetime import datetime
 import uuid
 
@@ -46,9 +46,11 @@ def read_silver_table(table_name: str):
 
 def write_gold_table(dataframe, table_name: str, partition_columns: list[str] | None = None) -> None:
     """Write a dataframe to the Gold layer as Delta."""
+    write_mode = "append" if table_name == "pipeline_run_log" else "overwrite"
+
     writer = (
         dataframe.write
-        .mode("overwrite")
+        .mode(write_mode)
         .format("delta")
     )
 
@@ -206,6 +208,19 @@ def run_gold_quality_checks(dataframe, table_name: str) -> None:
     if table_name in numeric_rules:
         check_no_negative_values(dataframe, numeric_rules[table_name], table_name)
 
+pipeline_run_log = spark.createDataFrame(
+    [
+        {
+            "pipeline_run_id": pipeline_run_id,
+            "processing_date": processing_date,
+            "run_started_at": run_started_at,
+            "run_completed_at": datetime.utcnow().isoformat(),
+            "status": "completed",
+            "layer": "gold",
+        }
+    ]
+)
+
 gold_tables = {
     "daily_revenue": (daily_revenue, ["order_date"]),
     "revenue_by_category": (revenue_by_category, []),
@@ -216,6 +231,7 @@ gold_tables = {
     "fact_orders": (fact_orders, ["order_date"]),
     "fact_order_items": (fact_order_items, []),
     "fact_payments": (fact_payments, ["payment_date"]),
+    "pipeline_run_log": (pipeline_run_log, []),
 }
 
 for table_name, (dataframe, partition_columns) in gold_tables.items():
