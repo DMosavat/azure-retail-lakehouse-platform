@@ -227,3 +227,30 @@ On failure
 ### Optional duration warning:
 
 20 minutes
+
+## Power BI Integration
+
+Gold data is exposed via Azure Data Lake Storage Gen2.
+
+### Path:
+
+```text
+Spark:    abfss://retail@stretaildataplatformdev.dfs.core.windows.net/gold
+Power BI: https://stretaildataplatformdev.dfs.core.windows.net/retail/gold
+```
+
+Power BI connects using:
+
+```text
+
+Azure Data Lake Storage Gen2 connector
+```
+
+### Sample tables:
+
+```text
+
+daily_revenue
+revenue_by_category
+revenue_by_country
+```

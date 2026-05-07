@@ -129,3 +129,58 @@ Daily at 06:00 (Europe/Stockholm)
 ```text
 processing_date = @formatDateTime(addDays(utcNow(),-1),'yyyy-MM-dd')
 ```
+
+## Monitoring with Log Analytics
+
+### Log Analytics workspace:
+
+```text
+law-retail-data-platform-dev
+```
+
+### ADF diagnostic setting:
+
+```text
+ds-adf-retail-logs
+```
+
+### Enabled log categories:
+
+```text
+PipelineRuns
+ActivityRuns
+TriggerRuns
+```
+
+### Sample KQL:
+
+```text
+ADFPipelineRun
+| where TimeGenerated > ago(24h)
+| project TimeGenerated, PipelineName, Status, RunId, Start, End
+| order by TimeGenerated desc
+```
+
+## Alerting
+
+Alert name:
+
+```text
+adf-pipeline-failure-alert
+```
+
+### Trigger condition:
+
+```text
+
+ADFPipelineRun
+| where Status == "Failed"
+| where TimeGenerated > ago(5m)
+```
+
+### Action:
+
+```text
+
+Email notification
+```
