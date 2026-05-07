@@ -109,3 +109,23 @@ run_gold_cloud
 
 processing_date = @pipeline().parameters.processing_date
 ```
+
+## Schedule Trigger
+
+Trigger name:
+
+```text
+trg_retail_daily
+```
+
+### Schedule:
+
+```text
+Daily at 06:00 (Europe/Stockholm)
+```
+
+### Parameter:
+
+```text
+processing_date = @formatDateTime(addDays(utcNow(),-1),'yyyy-MM-dd')
+```
