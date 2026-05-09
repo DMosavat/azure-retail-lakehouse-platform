@@ -254,3 +254,27 @@ daily_revenue
 revenue_by_category
 revenue_by_country
 ```
+
+## Unity Catalog
+
+### Catalog:
+
+```text
+retail
+```
+
+### Schemas:
+
+```text
+
+bronze
+silver
+gold
+```
+
+### Purpose:
+
+```text
+
+Centralized data governance and access control
+```
