@@ -575,6 +575,7 @@ The Gold layer supports:
 - Cost optimization dashboards
 - Data retention policies
 - Row-level security implementation
+- Synapse Serverless
 
 ---
 
